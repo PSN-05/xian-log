@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="th">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Way of Xian - ตรวจข้อมูลตัวละคร</title>
+    <link id="tabFavicon" rel="icon" href="" />
+    <style>
+        :root {
+            --bg: #141619;
+            --card: #1c2026;
+            --sub: #15181d;
+            --text: #e6ebf0;
+            --muted: #98a2b3;
+            --gold: #f5b942;
+            --cyan: #4db8e8;
+            --green: #4fd18b;
+            --rose: #f07a8d;
+            --border: #2b303a;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(180deg, #171a1f 0%, #121418 100%) fixed;
+            color: var(--text);
+            padding: 36px 16px 136px;
+        }
+
+        .container { width: 100%; max-width: 1120px; margin: 0 auto; }
+
+        .top-header-row {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            align-items: end;
+            gap: 16px;
+            margin: 12px 0 20px;
+        }
+
+        .header-left { min-width: 0; }
+
+        h1 { font-size: 1.35rem; margin: 0 0 6px; line-height: 1.3; }
+
+        .header-banner-pill {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 82px;
+            border-radius: 10px;
+            border: 1px solid #2e3440;
+            background: linear-gradient(90deg, #16191e 0%, #1c2027 50%, #16191e 100%);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .header-banner-pill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -65%;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+            transform: skewX(-20deg);
+            animation: bannerSheen 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes bannerSheen {
+            0% { left: -65%; }
+            60%, 100% { left: 130%; }
+        }
+
+        .header-banner-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 9px;
+            object-fit: cover;
+            object-position: center;
+            display: none;
+        }
+
+        .header-banner-img.visible { display: block; }
+
+        .header-banner-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            padding: 0 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-banner-text.hidden { display: none; }
+
+        .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0; line-height: 1.4; }
+
+        .card {
+            background: rgba(28, 32, 38, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            background: rgba(21, 24, 29, 0.72);
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .dropzone.dragover { border-color: var(--cyan); background: rgba(77, 184, 232, 0.08); }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .filter-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .filter-field.search-field { grid-column: span 6; }
+        .filter-field.compact-field { grid-column: span 2; }
+
+        .filter-field label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        input[type="search"], select {
+            width: 100%;
+            background: var(--sub);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        input[type="search"]:focus, select:focus { border-color: var(--cyan); }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        button {
+            background: #252a32;
+            color: var(--text);
+            border: 1px solid #373e4a;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.84rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        button:hover { background: #303742; }
+        button.danger:hover { border-color: var(--rose); color: var(--rose); }
+
+        .meta { font-size: 0.85rem; color: var(--muted); }
+        .ok { color: var(--green); font-weight: 600; }
+        .bad { color: var(--rose); font-weight: 600; }
+        .empty { color: var(--muted); font-size: 0.9rem; }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px 18px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .saves-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+
+        .save-card {
+            background: rgba(28, 32, 38, 0.96);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 13px 14px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .save-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            padding-bottom: 9px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .save-filename { font-weight: 700; font-size: 0.94rem; color: var(--cyan); word-break: break-all; }
+        .save-submeta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+        .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+        .grid-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .info-box { background: var(--sub); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+        .info-box.full { grid-column: 1 / -1; }
+
+        .box-title { font-size: 0.76rem; font-weight: 700; color: var(--gold); margin-bottom: 5px; }
+        .box-title.cyan { color: var(--cyan); }
+        .box-title.green { color: var(--green); }
+        .box-title.rose { color: var(--rose); }
+
+        .kv-row { margin-bottom: 4px; font-size: 0.84rem; line-height: 1.4; }
+        .kv-row:last-child { margin-bottom: 0; }
+        .kv-key { color: var(--muted); font-weight: 600; margin-right: 5px; }
+
+        .tag-pill {
+            display: inline-block;
+            background: #1c2026;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            margin: 1px 3px 1px 0;
+        }
+
+        .tag-pill.tier-gold { border-color: var(--gold); color: var(--gold); background: rgba(245, 185, 66, 0.12); }
+        .tag-pill.tier-cyan { border-color: var(--cyan); color: var(--cyan); background: rgba(77, 184, 232, 0.12); }
+        .tag-pill.tier-green { border-color: var(--green); color: var(--green); background: rgba(79, 209, 139, 0.12); }
+        .tag-pill.tier-white { border-color: #cbd5e1; color: var(--text); background: rgba(238, 241, 244, 0.08); }
+        .tag-pill.tier-red { border-color: var(--rose); color: var(--rose); background: rgba(240, 122, 141, 0.12); }
+
+        .gif-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .gif-modal-backdrop.open { display: flex; }
+
+        .gif-modal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            max-width: min(460px, 94vw);
+            width: 100%;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gif-modal-header { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .gif-modal-title { font-size: 0.88rem; font-weight: 700; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gif-modal-close { padding: 4px 10px; font-size: 0.78rem; line-height: 1.2; }
+
+        .gif-modal-stage {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--sub);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .gif-modal-stage img { display: block; max-width: 100%; max-height: 62vh; object-fit: contain; }
+        .gif-modal-placeholder { padding: 24px 14px; text-align: center; font-size: 0.82rem; color: var(--muted); }
+
+        .floating-gif-widget {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .floating-gif-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--sub);
+            border: 1.5px solid rgba(255, 209, 102, 0.85);
+            box-shadow: 0 0 8px rgba(255, 195, 50, 0.28), 0 6px 18px rgba(0, 0, 0, 0.5);
+        }
+
+        .floating-gif-circle img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+
+        .floating-gif-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--gold);
+            background: #161a20;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .floating-gif-caption {
+            background: rgba(22, 18, 10, 0.92);
+            border: 1px solid rgba(255, 209, 102, 0.85);
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #ffe28a;
+            white-space: nowrap;
+            text-shadow: 0 0 5px rgba(255, 200, 70, 0.4);
+        }
+
+        .floating-notice-widget {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 900;
+            max-width: min(340px, calc(100vw - 32px));
+            background: rgba(26, 12, 16, 0.92);
+            border: 1px solid rgba(255, 92, 122, 0.85);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #ff9eb0;
+            text-align: center;
+            pointer-events: none;
+            text-shadow: 0 0 5px rgba(255, 75, 110, 0.42);
+        }
+
+        @media (max-width: 960px) { .saves-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+        @media (max-width: 820px) {
+            .filter-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+            .filter-field.search-field { grid-column: span 6; }
+            .filter-field.compact-field { grid-column: span 2; }
+        }
+
+        @media (max-width: 780px) {
+            .top-header-row { grid-template-columns: 1fr; align-items: stretch; gap: 10px; }
+            .header-banner-pill { height: 76px; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding-bottom: 156px; }
+            .saves-grid { grid-template-columns: 1fr; }
+            .floating-gif-widget { left: 12px; bottom: 12px; }
+            .floating-gif-circle { width: 58px; height: 58px; }
+            .floating-gif-caption { font-size: 0.65rem; padding: 2px 8px; }
+            .floating-notice-widget { right: 12px; bottom: 12px; max-width: calc(100vw - 110px); border-radius: 14px; font-size: 0.65rem; padding: 4px 9px; }
+        }
+
+        @media (max-width: 560px) {
+            .filter-bar { grid-template-columns: 1fr; }
+            .filter-field.search-field, .filter-field.compact-field { grid-column: span 1; }
+        }
+
+        @media (max-width: 460px) { .grid-cards { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-header-row">
+            <div class="header-left">
+                <h1>ตรวจข้อมูลตัวละครไฟล์เซฟ (หลายไฟล์)</h1>
+                <div class="subtitle">อ่านอย่างเดียวในเบราว์เซอร์ • เลือกได้หลายไฟล์พร้อมกันหรือลากมาวาง • ไม่มีการบันทึกหรือแก้ไข</div>
+            </div>
+            <div class="header-banner-pill" id="headerBannerPill" aria-label="แบนเนอร์">
+                <img class="header-banner-img" id="headerBannerImg" alt="แบนเนอร์" />
+                <span class="header-banner-text" id="headerBannerText"></span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="dropzone" id="dropzone">
+                <input type="file" id="f" accept=".wox,.gz,.txt,.json,.sav,.dat,*" multiple />
+                <div class="meta" style="margin-top: 8px;">ลากไฟล์เซฟหลายไฟล์มาวางที่นี่ หรือกดเลือกไฟล์ด้านบน</div>
+            </div>
+
+            <div class="filter-bar" id="filterBar" style="display:none;">
+                <div class="filter-field search-field">
+                    <label for="searchInput">ค้นหา (ชื่อตัวละคร / ดวงชะตา / พรสวรรค์ / ธาตุ / ไฟล์)</label>
+                    <input type="search" id="searchInput" placeholder="พิมพ์คำค้นหา..." />
+                </div>
+
+                <div class="filter-field compact-field">
+                    <label for="modeFilter">โหมดการเล่น</label>
+                    <select id="modeFilter">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="ปกติ">ปกติ</option>
+                        <option value="สร้างสรรค์">สร้างสรรค์</option>
+                    </select>
+                </div>
+
+                <div class="filter-field compact-field">
+                    <label for="talentTierFilter">สีพรสวรรค์</label>
+                    <select id="talentTierFilter">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="tier-gold">สีทอง</option>
+                        <option value="tier-cyan">สีฟ้า</option>
+                        <option value="tier-green">สีเขียว</option>
+                        <option value="tier-white">สีขาว</option>
+                        <option value="tier-red">สีแดง</option>
+                    </select>
+                </div>
+
+                <div class="filter-field compact-field">
+                    <label for="revFilter">รากย้อนกลับ</label>
+                    <select id="revFilter">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="yes">มีรากย้อนกลับ</option>
+                        <option value="no">ไม่มีรากย้อนกลับ</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="meta" id="fileMeta">ยังไม่ได้เลือกไฟล์ • ไฟล์ไม่ถูกส่งออกจากเครื่อง</div>
+                <div class="btn-group" id="actions" style="display:none;">
+                    <button type="button" id="resetFilterBtn">รีเซ็ตตัวกรอง</button>
+                    <button type="button" class="danger" id="clearBtn">ล้างทั้งหมด</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="saves-grid" id="out"></div>
+    </div>
+
+    <div class="gif-modal-backdrop" id="editGifModal" role="dialog" aria-modal="true" aria-labelledby="editGifModalTitle">
+        <div class="gif-modal-card">
+            <div class="gif-modal-header">
+                <div class="gif-modal-title" id="editGifModalTitle">แก้ไข</div>
+                <button type="button" class="gif-modal-close" id="closeGifModalBtn" aria-label="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div class="gif-modal-stage" id="editGifStage">
+                <img id="editGifImg" alt="GIF ป๊อปอัป" />
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-gif-widget" aria-label="โลโก้ผู้สร้าง">
+        <div class="floating-gif-circle">
+            <img id="floatingGifImg" alt="โลโก้ GIF" />
+        </div>
+        <div class="floating-gif-caption">สร้างโดย : ตำลึงข้าอยู่ไหน 👑</div>
+    </div>
+
+    <div class="floating-notice-widget" aria-label="ข้อกำหนดการใช้งาน">
+        ไม่สนับสนุนการโกงทุกรูปแบบ
+    </div>
+
+    <script>
+        const MEDIA_CONFIG = {
+            tabIcon: { base64: '', src: './logo.png', mime: 'image/png' },
+            banner: { base64: '', src: './banner.jpeg', mime: 'image/jpeg' },
+            floatingGif: { base64: '', src: './pf.gif', mime: 'image/gif' },
+            editPopupGif: { base64: '', src: './rickroll.gif', mime: 'image/gif' }
+        };
+
+        const ELEM_TH = {
+            metal: 'ทอง', wood: 'ไม้', water: 'น้ำ', fire: 'ไฟ', earth: 'ดิน',
+            lightning: 'สายฟ้า', ice: 'น้ำแข็ง', wind: 'ลม',
+            ทอง: 'ทอง', ไม้: 'ไม้', น้ำ: 'น้ำ', ไฟ: 'ไฟ', ดิน: 'ดิน',
+            สายฟ้า: 'สายฟ้า', น้ำแข็ง: 'น้ำแข็ง', ลม: 'ลม'
+        };
+
+        const TYPE_TH = {
+            none: 'ไม่มีราก', no_root: 'ไม่มีราก', pseudo: 'รากเทียม',
+            four: 'รากสี่ธาตุ', three: 'รากสามธาตุ', two: 'รากสองธาตุ',
+            heavenly: 'รากสวรรค์', special: 'รากธาตุพิเศษ', reverse: 'รากย้อนกลับ'
+        };
+
+        const TALENT_TH = {
+            ancientBody: 'กายเทพโบราณ', dragonBlood: 'สายเลือดมังกร', innateQi: 'กายปราณกำเนิด',
+            phoenixBody: 'กายหงส์อมตะ', emperorStar: 'ดวงจักรพรรดิ', pastLife: 'ความทรงจำชาติก่อน',
+            divineBlood: 'สายเลือดเทพ', swordBone: 'กระดูกกระบี่', demonBlood: 'สายเลือดอสูร',
+            ironBody: 'กายเหล็กไหล', frostBody: 'กายวิญญาณน้ำแข็ง', flameBody: 'กายธาตุเพลิง',
+            enlightenedMind: 'ปัญญาญาณ', heavenEye: 'ดวงตาสวรรค์', pureYin: 'กายหยินบริสุทธิ์',
+            daoHeart: 'หัวใจเต๋ามั่นคง', peerlessBeauty: 'งามล่มเมือง', heavensFavor: 'ฟ้าโปรดปราน',
+            fastLearner: 'เรียนรู้ไว', calmMind: 'จิตสงบนิ่ง', longevity: 'ชะตาอายุยืน',
+            strongSoul: 'วิญญาณแกร่งกล้า', sixthSense: 'สัมผัสที่หก', poisonProof: 'กายต้านพิษ',
+            bornLeader: 'ผู้นำโดยกำเนิด', martialBones: 'กระดูกยุทธ์', pureYang: 'กายหยางบริสุทธิ์',
+            heavenlyVoice: 'เสียงสวรรค์', oldSoul: 'วิญญาณเก่าแก่', spotless: 'กายไร้มลทิน',
+            warriorHeart: 'ใจนักรบ', survivor: 'ผู้รอดชีวิต', memory: 'ความจำดี',
+            sturdy: 'ร่างแข็งแรง', silver: 'ปากหวาน', quickWit: 'ปฏิภาณว่องไว',
+            herculean: 'พละกำลังมหาศาล', ironWill: 'ใจหินผา', quickHealer: 'บาดแผลหายไว',
+            merchantMind: 'หัวการค้า', goldenTouch: 'ทองคำไหลมาเทมา', kindHeart: 'ใจบุญ',
+            risingStar: 'ดาวรุ่งพุ่งแรง', diligentDisciple: 'ศิษย์ขยัน', toughHide: 'หนังเหนียว',
+            hawkEye: 'สายตาเหยี่ยว', shortLived: 'อายุสั้น', frail: 'ร่างอ่อนแอ',
+            doomStar: 'ดาวหายนะ', lazy: 'เกียจคร้าน', blockedMeridians: 'เส้นลมปราณอุดตัน',
+            heartDemon: 'มารในใจ', bloodCurse: 'คำสาปสายเลือด', unlucky: 'ดวงตกต่ำ',
+            hothead: 'ใจร้อน', sickly: 'ขี้โรค', slowWit: 'หัวช้า',
+            ugly: 'หน้าตาอัปลักษณ์', fragileHeart: 'ใจเปราะบาง', spendthrift: 'มือเติบ',
+            coward: 'ขี้ขลาด', jinxed: 'เคราะห์ซ้ำกรรมซัด', winebibber: 'ติดสุรา',
+            thinSkin: 'กายเปราะ', coldHeart: 'ใจทมิฬ', obscure: 'อาภัพชื่อเสียง',
+            forgetful: 'ขี้หลงขี้ลืม', coldBody: 'กายเย็นชืด', anemic: 'เลือดจาง',
+            sharpTongue: 'ปากเสีย', scatteredMind: 'จิตฟุ้งซ่าน', greedy: 'ใจโลภ',
+            clashStar: 'ดวงชง', lame: 'ขาพิการ'
+        };
+
+        const TALENT_TIERS = {
+            'tier-gold': ['กายเทพโบราณ', 'สายเลือดมังกร', 'กายปราณกำเนิด', 'กายหงส์อมตะ', 'ดวงจักรพรรดิ', 'ความทรงจำชาติก่อน', 'สายเลือดเทพ'],
+            'tier-cyan': ['กระดูกกระบี่', 'สายเลือดอสูร', 'กายเหล็กไหล', 'กายวิญญาณน้ำแข็ง', 'กายธาตุเพลิง', 'ปัญญาญาณ'],
+            'tier-green': [
+                'ดวงตาสวรรค์', 'กายหยินบริสุทธิ์', 'หัวใจเต๋ามั่นคง', 'งามล่มเมือง', 'ฟ้าโปรดปราน',
+                'เรียนรู้ไว', 'จิตสงบนิ่ง', 'ชะตาอายุยืน', 'วิญญาณแกร่งกล้า', 'สัมผัสที่หก',
+                'กายต้านพิษ', 'ผู้นำโดยกำเนิด', 'กระดูกยุทธ์', 'กายหยางบริสุทธิ์', 'เสียงสวรรค์',
+                'วิญญาณเก่าแก่', 'กายไร้มลทิน', 'ใจนักรบ', 'ผู้รอดชีวิต'
+            ],
+            'tier-white': [
+                'ความจำดี', 'ร่างแข็งแรง', 'ปากหวาน', 'ปฏิภาณว่องไว', 'พละกำลังมหาศาล',
+                'ใจหินผา', 'บาดแผลหายไว', 'หัวการค้า', 'ทองคำไหลมาเทมา', 'ใจบุญ',
+                'ดาวรุ่งพุ่งแรง', 'ศิษย์ขยัน', 'หนังเหนียว', 'สายตาเหยี่ยว'
+            ],
+            'tier-red': [
+                'มารในใจ', 'อายุสั้น', 'ดวงตกต่ำ', 'ร่างอ่อนแอ', 'ใจร้อน', 'ดาวหายนะ',
+                'เกียจคร้าน', 'ขี้โรค', 'หัวช้า', 'หน้าตาอัปลักษณ์', 'เส้นลมปราณอุดตัน',
+                'ใจเปราะบาง', 'มือเติบ', 'ขี้ขลาด', 'คำสาปสายเลือด', 'เคราะห์ซ้ำกรรมซัด',
+                'ติดสุรา', 'กายเปราะ', 'ใจทมิฬ', 'อาภัพชื่อเสียง', 'ขี้หลงขี้ลืม',
+                'กายเย็นชืด', 'เลือดจาง', 'ปากเสีย', 'จิตฟุ้งซ่าน', 'ใจโลภ', 'ดวงชง', 'ขาพิการ'
+            ]
+        };
+
+        const TALENT_COLOR_TIER = Object.entries(TALENT_TIERS).reduce((acc, [tier, list]) => {
+            list.forEach(name => { acc[name] = tier; });
+            return acc;
+        }, {});
+
+        const DESTINY_MAP = {
+            lead: 'ดาวนำชะตา', rival: 'ดาวคู่ชะตา', dark: 'ดาวทมิฬ',
+            sup: 'ดาวค้ำชะตา', fall: 'ดาวร่วง', pass: 'ดาวผ่านฟ้า'
+        };
+
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
+        const mod = (a, n) => ((a % n) + n) % n;
+
+        function shiftChar(ch, pos, sign) {
+            const c = ch.codePointAt(0);
+            if (c < 33 || c > 126) return ch;
+            const v = sign < 0 ? mod(c - 33 - 7 * pos - 6, 94) : mod(c - 33 + 7 * pos + 6, 94);
+            return String.fromCodePoint(33 + v);
+        }
+
+        const WOX2_KEY = '道法自然:wox2:5f1c-93ab-e27d';
+        const WOX2_H = 97;
+        const WOX2_ZY = (() => {
+            let e = 625341585;
+            for (let t = 0; t < WOX2_KEY.length; t++) e = Math.imul(e ^ WOX2_KEY.charCodeAt(t), 16777619);
+            return Array.from({ length: WOX2_H }, () => (e ^= e << 13, e ^= e >>> 17, e ^= e << 5, (e >>> 0) % 94));
+        })();
+
+        const WOX2_FCE = (() => {
+            const a = new Uint8Array(WOX2_H * 94);
+            for (let t = 0, n = 0; t < 94; t++)
+                for (let o = 0; o < WOX2_H; o++, n++) a[n] = (WOX2_ZY[o] + t * 29 + (o ^ t) % 11) % 94;
+            return a;
+        })();
+
+        function wox2Decrypt(text) {
+            const n = text.length, out = new Uint16Array(n), len = WOX2_FCE.length;
+            for (let r = 0, i = 0; r < n; r++, i = i === len - 1 ? 0 : i + 1) {
+                const s = text.charCodeAt(r) - 33;
+                if (s >= 0 && s < 94) {
+                    let l = s + (94 - WOX2_FCE[i]);
+                    if (l >= 94) l -= 94;
+                    out[r] = l + 33;
+                } else out[r] = s + 33;
+            }
+            let str = '';
+            for (let k = 0; k < n; k += 8192) str += String.fromCharCode.apply(null, out.subarray(k, k + 8192));
+            return str;
+        }
+
+        function wox2Hash(e) {
+            let t = (2166136261 ^ Math.imul(WOX2_ZY[3] + 1, 2654435761)) | 0;
+            let n = (16777619 ^ (WOX2_ZY[41] << 11)) | 0;
+            for (let o = 0, a = 0; o < e.length; o++) {
+                const r = e.charCodeAt(o);
+                t = Math.imul(t ^ r, 16777619);
+                n = (Math.imul(n ^ r, 1540483477) + WOX2_ZY[a]) | 0;
+                if (++a === WOX2_H) a = 0;
+            }
+            t ^= e.length; n ^= n >>> 15;
+            n = Math.imul(n ^ e.length, 668265261); n ^= n >>> 13;
+            return (t >>> 0).toString(16).padStart(8, '0') + (n >>> 0).toString(16).padStart(8, '0');
+        }
+
+        async function gunzipIfNeeded(b) {
+            if (b[0] === 0x1f && b[1] === 0x8b) {
+                const ab = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+                return new Uint8Array(ab);
+            }
+            return b;
+        }
+
+        function parsePlainObject(rawText) {
+            const obj = JSON.parse(rawText);
+            if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('Invalid save data');
+            return obj;
+        }
+
+        async function decodeSave(file) {
+            const bytes = await gunzipIfNeeded(new Uint8Array(await file.arrayBuffer()));
+            const text = new TextDecoder('utf-8').decode(bytes);
+            const head = text.slice(0, 4);
+
+            if (head === 'WOX1') {
+                const plain = Array.from(text.slice(12)).map((c, i) => shiftChar(c, i, -1)).join('');
+                return { ok: null, data: parsePlainObject(plain.slice(1)) };
+            }
+            if (head === 'WOX2') {
+                const plain = wox2Decrypt(text.slice(21));
+                return { ok: wox2Hash(plain) === text.slice(4, 20), data: parsePlainObject(plain) };
+            }
+            return { ok: null, data: parsePlainObject(text) };
+        }
+
+        function translateItem(item, dict = {}) {
+            if (!item) return '';
+            if (typeof item === 'object') {
+                if (item.th) return String(item.th).trim();
+                const key = String(item.key ?? item.id ?? item.code ?? '').trim();
+                if (dict[key]) return dict[key];
+                if (dict[key.toLowerCase()]) return dict[key.toLowerCase()];
+                const fallback = String(item.name ?? item.title ?? item.label ?? key).trim();
+                return dict[fallback] || dict[fallback.toLowerCase()] || fallback;
+            }
+            const raw = String(item).trim();
+            return raw ? (dict[raw] || dict[raw.toLowerCase()] || raw) : '';
+        }
+
+        function translateDestiny(item) {
+            if (!item) return '';
+            if (typeof item === 'object' && item.th) return String(item.th).trim();
+            const raw = typeof item === 'object'
+                ? String(item.key ?? item.id ?? item.code ?? item.name ?? item.title ?? item.label ?? '').trim()
+                : String(item).trim();
+            if (!raw) return '';
+            const lower = raw.toLowerCase();
+            if (DESTINY_MAP[raw]) return DESTINY_MAP[raw];
+            if (DESTINY_MAP[lower]) return DESTINY_MAP[lower];
+            const hit = Object.entries(DESTINY_MAP).find(([k]) => new RegExp(k, 'i').test(raw));
+            return hit ? hit[1] : raw;
+        }
+
+        function collectUnique(val, mapper) {
+            if (!val) return [];
+            const arr = Array.isArray(val) ? val : [val];
+            const out = [];
+            const seen = new Set();
+            for (const item of arr) {
+                const label = mapper(item);
+                if (label && !seen.has(label)) {
+                    seen.add(label);
+                    out.push(label);
+                }
+            }
+            return out;
+        }
+
+        function normalizeMode(d) {
+            const raw = String(d.mode ?? d.gameMode ?? d.playMode ?? '').trim().toLowerCase();
+            if (['creative', 'สร้างสรรค์', 'โหมดสร้างสรรค์'].includes(raw)) return 'สร้างสรรค์';
+            if (['normal', 'ปกติ', 'โหมดปกติ'].includes(raw)) return 'ปกติ';
+            return raw || 'ไม่ระบุ';
+        }
+
+        function normalizePurity(root, d) {
+            const num = Number(root.purity ?? root.clarity ?? d.purity ?? d.rootPurity);
+            return Number.isFinite(num) && num >= 1 && num <= 100 ? `${num} / 100` : 'ไม่ระบุ';
+        }
+
+        const pills = (items, fn = x => `<span class="tag-pill">${esc(x)}</span>`, emptyText = '') =>
+            items.length ? items.map(fn).join('') : `<span class="empty">${esc(emptyText)}</span>`;
+
+        function buildEntryViewModel(file, decoded) {
+            const d = decoded.data || {};
+            const root = d.root || d.spiritRoot || {};
+            const nameObj = typeof d.name === 'object' && d.name !== null ? d.name : {};
+            const charName = translateItem(nameObj.th ?? nameObj.current ?? d.name ?? d.charName) || 'ไม่พบชื่อตัวละคร';
+            const oldName = translateItem(nameObj.old ?? nameObj.original ?? d.oldName);
+            const displayName = oldName && oldName !== charName ? `${charName} (ชื่อเดิม: ${oldName})` : charName;
+
+            const destinies = collectUnique(d.destinies ?? d.destiny ?? d.fate, translateDestiny);
+            const talents = collectUnique(d.talents ?? d.talent ?? d.traits, x => translateItem(x, TALENT_TH));
+            const talentTiers = new Set(talents.map(t => TALENT_COLOR_TIER[t]).filter(Boolean));
+
+            const rawType = String(root.type ?? d.rootType ?? '').trim();
+            const rootTypeLabel = TYPE_TH[rawType] || TYPE_TH[rawType.toLowerCase()] || rawType || 'ไม่มีราก';
+            const els = collectUnique(root.elements ?? root.element ?? d.elements, x => translateItem(x, ELEM_TH));
+            const purityText = normalizePurity(root, d);
+
+            const hasRev = Boolean(root.rev ?? root.reverse ?? d.reverseRoot);
+            const revEls = collectUnique(root.revElements ?? root.reverseElements, x => translateItem(x, ELEM_TH));
+            const modeText = normalizeMode(d);
+
+            const hashBadge = decoded.ok === true
+                ? '<span class="ok" title="ตรวจสอบแฮชผ่าน">✓</span>'
+                : '<span class="bad" title="แฮชไม่ตรงหรือไม่ได้ตรวจแฮช">✕</span>';
+
+            const talentHtml = pills(
+                talents,
+                t => `<span class="tag-pill ${TALENT_COLOR_TIER[t] || ''}">${esc(t)}</span>`,
+                'ไม่พบข้อมูลพรสวรรค์'
+            );
+
+            const cardHtml = `
+                <article class="save-card">
+                    <div class="save-header">
+                        <div>
+                            <div class="save-filename">${esc(file.name)}</div>
+                            <div class="save-submeta">ขนาด ${Number(file.size || 0).toLocaleString()} ไบต์</div>
+                        </div>
+                        <div class="header-right">
+                            ${hashBadge}
+                            <button type="button" class="edit-gif-btn" data-filename="${esc(file.name)}">แก้ไข</button>
+                        </div>
+                    </div>
+                    <div class="grid-cards">
+                        <div class="info-box full">
+                            <div class="box-title">ข้อมูลหลักตัวละคร</div>
+                            <div class="kv-row"><span class="kv-key">ชื่อตัวละคร:</span> <strong>${esc(displayName)}</strong></div>
+                            <div class="kv-row"><span class="kv-key">ดวงชะตา:</span> ${pills(destinies, undefined, 'ไม่พบข้อมูลดวงชะตา')}</div>
+                            <div class="kv-row"><span class="kv-key">พรสวรรค์:</span> ${talentHtml}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="box-title cyan">รากวิญญาณ</div>
+                            <div class="kv-row"><span class="kv-key">ประเภทราก:</span> <strong>${esc(rootTypeLabel)}</strong></div>
+                            <div class="kv-row"><span class="kv-key">ธาตุ (${els.length}):</span> ${pills(els, undefined, 'ไม่มีธาตุ')}</div>
+                            <div class="kv-row"><span class="kv-key">ความบริสุทธิ์:</span> <strong>${esc(purityText)}</strong></div>
+                        </div>
+                        <div class="info-box">
+                            <div class="box-title rose">รากย้อนกลับ</div>
+                            <div class="kv-row"><span class="tag-pill">${hasRev ? '<span class="ok">มีรากย้อนกลับ</span>' : '<span class="bad">ไม่มีรากย้อนกลับ</span>'}</span></div>
+                            ${revEls.length ? `<div class="kv-row"><span class="kv-key">ธาตุ:</span> ${pills(revEls)}</div>` : ''}
+                        </div>
+                        <div class="info-box full">
+                            <div class="box-title green">โหมดการเล่น</div>
+                            <div class="kv-row"><span class="kv-key">โหมด:</span> <strong>${esc(modeText)}</strong></div>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            return {
+                fileName: file.name,
+                modeText,
+                hasRev,
+                talentTiers,
+                searchBlob: [file.name, displayName, ...destinies, ...talents, rootTypeLabel, ...els, ...revEls, modeText].join(' ').toLowerCase(),
+                cardHtml
+            };
+        }
+
+        function resolveMediaSrc({ base64 = '', src = '', mime = 'image/gif' }) {
+            const clean = String(base64 || '').trim();
+            if (!clean) return String(src || '').trim();
+            return clean.startsWith('data:') ? clean : `data:${mime};base64,${clean}`;
+        }
+
+        function makeCircularIconDataUrl(src, size = 64) {
+            return new Promise(resolve => {
+                if (!src) return resolve('');
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        ctx.beginPath();
+                        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                        ctx.clip();
+                        const side = Math.min(img.naturalWidth || size, img.naturalHeight || size);
+                        const sx = Math.max(0, ((img.naturalWidth || size) - side) / 2);
+                        const sy = Math.max(0, ((img.naturalHeight || size) - side) / 2);
+                        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch {
+                        resolve(src);
+                    }
+                };
+                img.onerror = () => resolve(src);
+                img.src = src;
+            });
+        }
+
+        async function initMedia() {
+            const tabEl = document.getElementById('tabFavicon');
+            const tabSrc = resolveMediaSrc(MEDIA_CONFIG.tabIcon);
+            if (tabEl && tabSrc) tabEl.href = await makeCircularIconDataUrl(tabSrc, 64);
+
+            const bannerImg = document.getElementById('headerBannerImg');
+            const bannerText = document.getElementById('headerBannerText');
+            const bannerSrc = resolveMediaSrc(MEDIA_CONFIG.banner);
+            if (bannerImg && bannerText) {
+                const showText = () => {
+                    bannerImg.classList.remove('visible');
+                    bannerText.textContent = 'banner.jpeg';
+                    bannerText.classList.remove('hidden');
+                };
+                if (!bannerSrc) showText();
+                else {
+                    bannerImg.addEventListener('load', () => {
+                        bannerText.classList.add('hidden');
+                        bannerImg.classList.add('visible');
+                    });
+                    bannerImg.addEventListener('error', showText);
+                    bannerImg.src = bannerSrc;
+                }
+            }
+
+            const floatImg = document.getElementById('floatingGifImg');
+            const floatSrc = resolveMediaSrc(MEDIA_CONFIG.floatingGif);
+            if (floatImg) {
+                floatImg.addEventListener('error', () => {
+                    if (floatImg.dataset.fb !== '1' && MEDIA_CONFIG.floatingGif.src && floatImg.src !== MEDIA_CONFIG.floatingGif.src) {
+                        floatImg.dataset.fb = '1';
+                        floatImg.src = MEDIA_CONFIG.floatingGif.src;
+                        return;
+                    }
+                    floatImg.style.display = 'none';
+                    if (!floatImg.parentElement.querySelector('.floating-gif-fallback')) {
+                        const fb = document.createElement('div');
+                        fb.className = 'floating-gif-fallback';
+                        fb.textContent = 'GIF LOGO';
+                        floatImg.parentElement.appendChild(fb);
+                    }
+                });
+                if (floatSrc) floatImg.src = floatSrc;
+                else floatImg.dispatchEvent(new Event('error'));
+            }
+        }
+
+        function initEditModal() {
+            const modal = document.getElementById('editGifModal');
+            const title = document.getElementById('editGifModalTitle');
+            const stage = document.getElementById('editGifStage');
+            const img = document.getElementById('editGifImg');
+            const closeBtn = document.getElementById('closeGifModalBtn');
+            if (!modal || !title || !stage || !img || !closeBtn) return;
+
+            const showPlaceholder = () => {
+                img.style.display = 'none';
+                if (!stage.querySelector('.gif-modal-placeholder')) {
+                    const ph = document.createElement('div');
+                    ph.className = 'gif-modal-placeholder';
+                    ph.textContent = 'ไม่พบไฟล์ GIF สำหรับป๊อปอัป';
+                    stage.appendChild(ph);
+                }
+            };
+
+            const showImage = () => {
+                stage.querySelector('.gif-modal-placeholder')?.remove();
+                img.style.display = 'block';
+            };
+
+            img.addEventListener('load', showImage);
+            img.addEventListener('error', () => {
+                if (img.dataset.fb !== '1' && MEDIA_CONFIG.editPopupGif.src) {
+                    img.dataset.fb = '1';
+                    img.src = MEDIA_CONFIG.editPopupGif.src;
+                    return;
+                }
+                showPlaceholder();
+            });
+
+            window.openEditGifPopup = filename => {
+                title.textContent = filename ? `แก้ไข • ${filename}` : 'แก้ไข';
+                const target = resolveMediaSrc(MEDIA_CONFIG.editPopupGif);
+                img.dataset.fb = '';
+                if (!target) showPlaceholder();
+                else { showImage(); img.src = target; }
+                modal.classList.add('open');
+            };
+
+            const closeModal = () => modal.classList.remove('open');
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+        }
+
+        let currentViewModels = [];
+        let searchTimer = null;
+
+        function renderAll() {
+            const outEl = document.getElementById('out');
+            const actionsEl = document.getElementById('actions');
+            const filterBarEl = document.getElementById('filterBar');
+            const metaEl = document.getElementById('fileMeta');
+
+            if (!currentViewModels.length) {
+                outEl.innerHTML = '';
+                actionsEl.style.display = 'none';
+                filterBarEl.style.display = 'none';
+                metaEl.textContent = 'ยังไม่ได้เลือกไฟล์ • ไฟล์ไม่ถูกส่งออกจากเครื่อง';
+                return;
+            }
+
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const modeVal = document.getElementById('modeFilter').value;
+            const tierVal = document.getElementById('talentTierFilter').value;
+            const revVal = document.getElementById('revFilter').value;
+
+            const filtered = currentViewModels.filter(vm =>
+                (!q || vm.searchBlob.includes(q)) &&
+                (modeVal === 'all' || vm.modeText === modeVal) &&
+                (tierVal === 'all' || vm.talentTiers.has(tierVal)) &&
+                (revVal === 'all' || (revVal === 'yes' ? vm.hasRev : !vm.hasRev))
+            );
+
+            metaEl.innerHTML = `แสดง <strong>${filtered.length}</strong> จาก <strong>${currentViewModels.length}</strong> ไฟล์`;
+            outEl.innerHTML = filtered.length
+                ? filtered.map(vm => vm.cardHtml).join('')
+                : '<div class="empty-state">ไม่พบไฟล์เซฟที่ตรงกับคำค้นหาหรือตัวกรองที่เลือก</div>';
+
+            actionsEl.style.display = 'flex';
+            filterBarEl.style.display = 'grid';
+        }
+
+        async function handleFiles(fileList) {
+            const files = Array.from(fileList || []);
+            if (!files.length) return;
+
+            const parsed = (await Promise.all(files.map(async file => {
+                try {
+                    return buildEntryViewModel(file, await decodeSave(file));
+                } catch {
+                    return null;
+                }
+            }))).filter(Boolean);
+
+            if (!parsed.length) return renderAll();
+
+            const names = new Set(parsed.map(p => p.fileName));
+            currentViewModels = [...parsed, ...currentViewModels.filter(p => !names.has(p.fileName))];
+            renderAll();
+        }
+
+        initMedia();
+        initEditModal();
+
+        const fileInput = document.getElementById('f');
+        const dropzone = document.getElementById('dropzone');
+
+        fileInput.addEventListener('change', async e => {
+            await handleFiles(e.target.files);
+            fileInput.value = '';
+        });
+
+        dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', async e => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            await handleFiles(e.dataTransfer?.files);
+        });
+
+        document.getElementById('searchInput').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(renderAll, 100);
+        });
+        ['modeFilter', 'talentTierFilter', 'revFilter'].forEach(id => {
+            document.getElementById(id).addEventListener('change', renderAll);
+        });
+
+        document.getElementById('resetFilterBtn').addEventListener('click', () => {
+            clearTimeout(searchTimer);
+            document.getElementById('searchInput').value = '';
+            ['modeFilter', 'talentTierFilter', 'revFilter'].forEach(id => {
+                document.getElementById(id).value = 'all';
+            });
+            renderAll();
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            clearTimeout(searchTimer);
+            currentViewModels = [];
+            renderAll();
+        });
+
+        document.getElementById('out').addEventListener('click', e => {
+            const btn = e.target.closest('.edit-gif-btn');
+            if (btn) window.openEditGifPopup?.(btn.dataset.filename || '');
+        });
+    </script>
+</body>
+
+</html>
